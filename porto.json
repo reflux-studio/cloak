@@ -1,0 +1,45 @@
+{
+  "appId": "cloak",
+  "defaults": {
+    "tagPrefixes": ["v"],
+    "packageJson": "apps/desktop/package.json",
+    "publish": {
+      "adapter": "github-release",
+      "repo": "reflux-studio/cloak"
+    }
+  },
+  "targets": {
+    "macos-arm64": {
+      "builder": "tauri",
+      "cwd": "apps/desktop",
+      "secrets": ["apple-developer-id", "apple-notary", "cloak-tauri-updater"],
+      "builderOptions": {
+        "rustTarget": "aarch64-apple-darwin"
+      }
+    },
+    "macos-x64": {
+      "builder": "tauri",
+      "cwd": "apps/desktop",
+      "secrets": ["apple-developer-id", "apple-notary", "cloak-tauri-updater"],
+      "builderOptions": {
+        "rustTarget": "x86_64-apple-darwin"
+      }
+    },
+    "windows-x64": {
+      "builder": "tauri",
+      "cwd": "apps/desktop",
+      "secrets": ["cloak-tauri-updater"],
+      "builderOptions": {
+        "rustTarget": "x86_64-pc-windows-msvc"
+      }
+    },
+    "linux-x64": {
+      "builder": "tauri",
+      "cwd": "apps/desktop",
+      "secrets": ["cloak-tauri-updater"],
+      "builderOptions": {
+        "rustTarget": "x86_64-unknown-linux-gnu"
+      }
+    }
+  }
+}
