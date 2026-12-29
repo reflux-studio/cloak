@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@inquirer/prompts": "^7.5.3",
-    "@reflux-studio/porto": "0.1.0",
+    "@reflux-studio/porto": "0.1.1",
     "semver": "^7.7.2"
   }
 }
