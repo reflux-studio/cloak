@@ -3,4 +3,3 @@ packages:
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - '@reflux-studio/porto@0.1.0 || 0.1.1 || 0.1.2'

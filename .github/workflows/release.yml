@@ -5,92 +5,90 @@ on:
     tags:
       - 'v*.*.*'
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Optional SemVer override'
-        required: false
 
 permissions:
   contents: write
   id-token: write
 
 jobs:
-  build:
+  publish-tauri:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - target: macos-arm64
-            os: macos-latest
-            rust_target: aarch64-apple-darwin
-          - target: macos-x64
-            os: macos-latest
-            rust_target: x86_64-apple-darwin
-          - target: linux-x64
-            os: ubuntu-22.04
-            rust_target: x86_64-unknown-linux-gnu
-          - target: windows-x64
-            os: windows-latest
-            rust_target: x86_64-pc-windows-msvc
+          - platform: 'macos-latest'
+            args: '--target aarch64-apple-darwin'
+          - platform: 'macos-latest'
+            args: '--target x86_64-apple-darwin'
+          - platform: 'ubuntu-22.04'
+            args: ''
+          - platform: 'windows-latest'
+            args: ''
 
-    runs-on: ${{ matrix.os }}
-    env:
-      PORTO_GATEWAY_URL: ${{ vars.PORTO_GATEWAY_URL || 'https://porto.reflux-studio.cn' }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
+    runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.rust_target }}
-      - name: Install Linux system dependencies
-        if: matrix.os == 'ubuntu-22.04'
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - run: pnpm install --frozen-lockfile
-      - name: Build & Upload Draft Fragment via Porto
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          ARGS=(release --target "${{ matrix.target }}")
-          if [ -n "$INPUT_VERSION" ]; then
-            ARGS+=(--version "$INPUT_VERSION")
-          fi
-          pnpm exec porto "${ARGS[@]}"
 
-  finalize:
-    needs: build
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Merge latest.json & Promote Draft Release
+
+      - name: Fetch Cloak updater secrets from Infisical
+        uses: Infisical/secrets-action@v1.0.18
+        with:
+          method: oidc
+          identity-id: '024305b0-f2bc-465c-a18f-efb931c927c8'
+          project-id: '31f197f1-d739-426d-8d47-2b3198456263'
+          env-slug: prod
+          secret-path: /cloak
+
+      - name: Fetch Apple signing secrets from Infisical
+        if: matrix.platform == 'macos-latest'
+        uses: Infisical/secrets-action@v1.0.18
+        with:
+          method: oidc
+          identity-id: '024305b0-f2bc-465c-a18f-efb931c927c8'
+          project-id: '31f197f1-d739-426d-8d47-2b3198456263'
+          env-slug: prod
+          secret-path: /
+
+      - name: Prepare Apple notarization API key
+        if: matrix.platform == 'macos-latest'
         shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ -n "$INPUT_VERSION" ]; then
-            TAG="v${INPUT_VERSION}"
-          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            TAG="${GITHUB_REF_NAME}"
-          else
-            PKG_VER=$(node -p "require('./apps/desktop/package.json').version")
-            TAG="v${PKG_VER}"
-          fi
-          pnpm exec porto finalize \
-            --tag "$TAG" \
-            --expected-targets darwin-aarch64,darwin-x86_64,windows-x86_64,linux-x86_64
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          echo "$APPLE_API_KEY_P8" | base64 --decode > "$KEY_PATH"
+          echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          echo "APPLE_API_KEY=$APPLE_API_KEY_ID" >> "$GITHUB_ENV"
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ env.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ env.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ env.APPLE_SIGNING_IDENTITY }}
+        with:
+          projectPath: apps/desktop
+          tagName: v__VERSION__
+          releaseName: v__VERSION__
+          releaseBody: 'See the assets to download this version and install.'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Cleanup Apple notarization API key
+        if: always() && matrix.platform == 'macos-latest' && env.APPLE_API_KEY_PATH != ''
+        shell: bash
+        run: rm -f "$APPLE_API_KEY_PATH"
