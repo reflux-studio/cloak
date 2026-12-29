@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - "v*.*.*"
   workflow_dispatch:
 
 permissions:
@@ -11,84 +11,8 @@ permissions:
   id-token: write
 
 jobs:
-  publish-tauri:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: [self-hosted, macOS, ARM64]
-            args: '--target aarch64-apple-darwin'
-          - platform: [self-hosted, macOS, ARM64]
-            args: '--target x86_64-apple-darwin'
-          - platform: 'ubuntu-22.04'
-            args: ''
-          - platform: 'windows-latest'
-            args: ''
-
-    runs-on: ${{ matrix.platform }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-
-      - name: Install Linux dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Fetch Cloak updater secrets from Infisical
-        uses: Infisical/secrets-action@v1.0.18
-        with:
-          method: oidc
-          identity-id: '024305b0-f2bc-465c-a18f-efb931c927c8'
-          project-id: '31f197f1-d739-426d-8d47-2b3198456263'
-          env-slug: prod
-          secret-path: /cloak
-
-      - name: Fetch Apple signing secrets from Infisical
-        if: runner.os == 'macOS'
-        uses: Infisical/secrets-action@v1.0.18
-        with:
-          method: oidc
-          identity-id: '024305b0-f2bc-465c-a18f-efb931c927c8'
-          project-id: '31f197f1-d739-426d-8d47-2b3198456263'
-          env-slug: prod
-          secret-path: /
-
-      - name: Prepare Apple notarization API key
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
-          echo "$APPLE_API_KEY_P8" | base64 --decode > "$KEY_PATH"
-          echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
-          echo "APPLE_API_KEY=$APPLE_API_KEY_ID" >> "$GITHUB_ENV"
-
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPLE_CERTIFICATE: ${{ env.APPLE_CERTIFICATE_P12 }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ env.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ env.APPLE_SIGNING_IDENTITY }}
-        with:
-          projectPath: apps/desktop
-          tagName: v__VERSION__
-          releaseName: v__VERSION__
-          releaseBody: 'See the assets to download this version and install.'
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
-
-      - name: Cleanup Apple notarization API key
-        if: always() && runner.os == 'macOS' && env.APPLE_API_KEY_PATH != ''
-        shell: bash
-        run: rm -f "$APPLE_API_KEY_PATH"
+  release:
+    uses: reflux-studio/.github/.github/workflows/tauri-release.yml@main
+    with:
+      app-dir: apps/desktop
+      secret-path: /cloak
