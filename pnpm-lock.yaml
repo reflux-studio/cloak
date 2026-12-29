@@ -179,8 +179,8 @@ importers:
         specifier: ^7.5.3
         version: 7.10.1(@types/node@22.20.5)
       '@reflux-studio/porto':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.1.2
+        version: 0.1.2
       semver:
         specifier: ^7.7.2
         version: 7.8.6
@@ -2134,8 +2134,8 @@ packages:
   '@radix-ui/rect@1.1.3':
     resolution: {integrity: sha512-JtyZR+mqgBibTo8xea3B6ZRmzZiM/YeVBtUkas6zMuXjAlfIFIW2FgqeM9eLyvEaYX66vr6DJMK+4U6LV0KhNw==}
 
-  '@reflux-studio/porto@0.1.1':
-    resolution: {integrity: sha512-mdng8MIS2YKbRvIuAMzNsSHGMgEy8WYbPDTW6Lwf39VUJTl4dXMUGfUuqTo4YWv8kbK4+UyOtCZO/i3YTXhZHA==}
+  '@reflux-studio/porto@0.1.2':
+    resolution: {integrity: sha512-1W+cQkYalNNTjJlc9yATtOpSBVTiOeCELp9AHWWr1ZCKKfpfazyQC9XBWfpNfEWHBpOgbrsM/fbhPZJ7MpwUBA==}
     engines: {node: '>=20.0.0'}
     hasBin: true
 
@@ -6887,7 +6887,7 @@ snapshots:
 
   '@radix-ui/rect@1.1.3': {}
 
-  '@reflux-studio/porto@0.1.1':
+  '@reflux-studio/porto@0.1.2':
     dependencies:
       commander: 13.1.0
       jiti: 2.7.0
