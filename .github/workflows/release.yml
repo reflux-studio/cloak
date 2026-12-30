@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    uses: reflux-studio/.github/.github/workflows/tauri-release.yml@main
+    uses: Xav1erSue/.github/.github/workflows/tauri-release.yml@main
     with:
       app-dir: apps/desktop
       secret-path: /cloak

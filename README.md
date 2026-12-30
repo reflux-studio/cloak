@@ -9,14 +9,14 @@
 
   Based on [Tauri 2.x](https://github.com/tauri-apps/tauri)
 
-  Website: <https://reflux-studio.github.io/cloak/> (中文) · [/en/](https://reflux-studio.github.io/cloak/en/) (English)
+  Website: <https://xav1ersue.github.io/cloak/> (中文) · [/en/](https://xav1ersue.github.io/cloak/en/) (English)
 
   ![repobeats](https://repobeats.axiom.co/api/embed/d02bba2d34b3b88d610c307249c5203800a251eb.svg)
 </div>
 
 ## Install
 
-Go to the [Release page](https://github.com/reflux-studio/cloak/releases) or [official website](https://reflux-studio.github.io/cloak/en/) to download the corresponding installation package.
+Go to the [Release page](https://github.com/Xav1erSue/cloak/releases) or [official website](https://xav1ersue.github.io/cloak/en/) to download the corresponding installation package.
 
 ## Features
 
@@ -54,7 +54,7 @@ pnpm release        # Bump version, tag, and trigger GitHub Actions release
 
 ## Bug Report / Feature Request
 
-If you encounter any unexpected errors or have suggestions, please [open an issue](https://github.com/reflux-studio/cloak/issues).
+If you encounter any unexpected errors or have suggestions, please [open an issue](https://github.com/Xav1erSue/cloak/issues).
 
 ## Donate
 
