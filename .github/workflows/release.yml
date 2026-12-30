@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    uses: hixav1er/.github/.github/workflows/tauri-release.yml@main
+    uses: 0xAv1er/.github/.github/workflows/tauri-release.yml@main
     with:
       app-dir: apps/desktop
       secret-path: /cloak

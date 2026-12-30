@@ -22,7 +22,7 @@ const setSite = (p: Partial<State>) => {
 
 const useSite = () => useSyncExternalStore(subscribe, get, get)
 
-export const REPO = 'https://github.com/hixav1er/cloak'
+export const REPO = 'https://github.com/0xAv1er/cloak'
 export const LATEST = `${REPO}/releases/latest`
 
 const ASSET: Record<AssetKey, RegExp> = {
@@ -40,7 +40,7 @@ function load() {
   loading = true
   const ua = navigator.userAgent
   setSite({ os: /Windows/i.test(ua) ? 'win' : /Linux/i.test(ua) && !/Android/i.test(ua) ? 'linux' : 'mac' })
-  fetch('https://api.github.com/repos/hixav1er/cloak/releases/latest')
+  fetch('https://api.github.com/repos/0xAv1er/cloak/releases/latest')
     .then((r) => (r.ok ? r.json() : null))
     .then((j: { tag_name: string; published_at?: string; assets?: { name: string; browser_download_url: string }[] } | null) => {
       if (!j?.tag_name) return

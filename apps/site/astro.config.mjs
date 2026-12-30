@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
-  site: 'https://hixav1er.github.io',
+  site: 'https://0xav1er.github.io',
   base: '/cloak',
   output: 'static',
   integrations: [react()],

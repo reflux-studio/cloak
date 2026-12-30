@@ -9,14 +9,14 @@
 
   基于 [Tauri 2.x](https://github.com/tauri-apps/tauri)
 
-  官网：<https://hixav1er.github.io/cloak/>（中文）· [/en/](https://hixav1er.github.io/cloak/en/)（英文）
+  官网：<https://0xav1er.github.io/cloak/>（中文）· [/en/](https://0xav1er.github.io/cloak/en/)（英文）
 
   ![repobeats](https://repobeats.axiom.co/api/embed/d02bba2d34b3b88d610c307249c5203800a251eb.svg)
 </div>
 
 ## 安装
 
-前往 [官网下载页](https://hixav1er.github.io/cloak/#download) 或 [GitHub Releases](https://github.com/hixav1er/cloak/releases) 下载对应平台的安装包。
+前往 [官网下载页](https://0xav1er.github.io/cloak/#download) 或 [GitHub Releases](https://github.com/0xAv1er/cloak/releases) 下载对应平台的安装包。
 
 ## 功能
 
@@ -54,7 +54,7 @@ pnpm release        # 交互式升级版本、打 tag 并触发 GitHub Actions �
 
 ## 报告问题 / 请求功能
 
-如果您遇到任何异常或有功能建议，欢迎在 [GitHub Issues](https://github.com/hixav1er/cloak/issues) 中反馈。
+如果您遇到任何异常或有功能建议，欢迎在 [GitHub Issues](https://github.com/0xAv1er/cloak/issues) 中反馈。
 
 ## 捐赠
 
